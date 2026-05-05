@@ -75,6 +75,14 @@ extern "C" {
 
 #endif
 
+/**
+ * Freestanding / bare-metal targets have no TLS runtime, so _Thread_local &
+ * co. link-fail. This lets these users opt out of thread local storage (in a
+ * single-threaded setting) or define their own thread-local storage class
+ * specifier.
+ */
+#ifndef WASM_RT_THREAD_LOCAL
+
 #ifdef WASM_RT_C11_AVAILABLE
 #define WASM_RT_THREAD_LOCAL _Thread_local
 #elif defined(_MSC_VER)
@@ -84,6 +92,8 @@ extern "C" {
 #define WASM_RT_THREAD_LOCAL __thread
 #else
 #define WASM_RT_THREAD_LOCAL
+#endif
+
 #endif
 
 /**
