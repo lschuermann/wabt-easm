@@ -219,6 +219,15 @@ static inline void load_data(u8* dest, const u8* src, size_t n) {
   }                                                                    \
   DEF_MEM_CHECKS0(name, _, t1, return, t3)
 
+#ifdef STORE_ASSUME_ALIGNED_NOCHECK
+#define DEFINE_STORE(name, t1, t2)                                     \
+  static inline void name##_unchecked(wasm_rt_memory_t* mem, u64 addr, \
+                                      t2 value) {                      \
+    t1 wrapped = (t1)value;                                            \
+    *((t1*) MEM_ADDR_MEMOP(mem, addr, sizeof(t1))) = wrapped;          \
+  }                                                                    \
+  DEF_MEM_CHECKS1(name, _, t1, , void, t2)
+#else
 #define DEFINE_STORE(name, t1, t2)                                     \
   static inline void name##_unchecked(wasm_rt_memory_t* mem, u64 addr, \
                                       t2 value) {                      \
@@ -227,6 +236,7 @@ static inline void load_data(u8* dest, const u8* src, size_t n) {
                    sizeof(t1));                                        \
   }                                                                    \
   DEF_MEM_CHECKS1(name, _, t1, , void, t2)
+#endif
 
 DEFINE_LOAD(i32_load, u32, u32, u32, FORCE_READ_INT)
 DEFINE_LOAD(i64_load, u64, u64, u64, FORCE_READ_INT)
